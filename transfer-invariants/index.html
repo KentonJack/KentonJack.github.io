@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transfer invariants · Tianyi Zhang</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#202b25;font:17px/1.6 system-ui}main{max-width:760px;margin:auto;padding:3rem 1.4rem}h1{font:clamp(2.6rem,8vw,4.8rem)/1 Georgia,serif;margin-bottom:1rem}a{color:#245d45}section{border-block:1px solid #b9c4ba;padding:1.3rem 0;margin:2rem 0}select,input{font:inherit;padding:.4rem;max-width:100%}output{display:block;margin:1rem 0;font-weight:650}label{display:block;margin:.7rem 0}</style></head>
+<body><main><a href="/">← Tianyi Zhang</a><h1>Transfer invariants</h1>
+<p>What happens when an account sends tokens to itself? A transfer first debits the sender, then credits the recipient. When both addresses point to the same balance, the credit reads the balance after the debit.</p>
+<section><h2>Try a transfer</h2><label>Scenario <select id="scenario"><option value="self">Send to the same address</option><option value="zero">Send zero to another address</option></select></label>
+<label>Amount <input id="amount" type="range" min="0" max="100" value="35"> <span id="value">35</span></label>
+<output id="result" aria-live="polite"></output></section>
+<h2>What Z3 proved</h2><p>For a successful transfer in the model, the entire balance mapping stays unchanged whenever the addresses coincide or the amount is zero. Z3 checked both properties over 160-bit addresses and 256-bit amounts. The slider illustrates individual cases.</p>
+<p>The model requires sufficient funds and a credit that fits in 256 bits. It covers one balance update and excludes fees, hooks, return data and events. Compiled contracts require a separate implementation check.</p>
+<p><a href="https://github.com/KentonJack/Ethereum-Smart-Contract/blob/master/verification/transfer.smt2">Open the runnable Z3 proof</a> · <a href="https://github.com/KentonJack/awesome-buggy-erc20-tokens">Explore the ERC-20 catalog</a></p>
+</main><script>
+const scenario = document.querySelector('#scenario');
+const amount = document.querySelector('#amount');
+function render() {
+  const self = scenario.value === 'self';
+  amount.disabled = !self;
+  const sent = self ? Number(amount.value) : 0;
+  document.querySelector('#value').textContent = sent;
+  const debited = 100 - sent;
+  document.querySelector('#result').textContent = self
+    ? 'One account: 100 → ' + debited + ' after debit → ' + (debited + sent) + ' after credit.'
+    : 'Sender: 100 → ' + debited + '. Recipient: 20 → ' + (20 + sent) + '.';
+}
+scenario.addEventListener('change', render);
+amount.addEventListener('input', render);
+render();
+</script></body></html>
