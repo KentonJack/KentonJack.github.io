@@ -3,20 +3,26 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#202b25;font:17px/1.6 system-ui}main{max-width:760px;margin:auto;padding:3rem 1.4rem}h1{font:clamp(2.6rem,8vw,4.8rem)/1 Georgia,serif;margin-bottom:1rem}a{color:#245d45}section{border-block:1px solid #b9c4ba;padding:1.3rem 0;margin:2rem 0}select,input{font:inherit;padding:.4rem;max-width:100%}output{display:block;margin:1rem 0;font-weight:650}label{display:block;margin:.7rem 0}</style></head><body><main><a href="/#projects">← Projects</a>
 <h1>Vaults and bridges</h1>
 <nav aria-label="Demos"><a href="#vault">Morpho vault shares</a> · <a href="#oft">LayerZero transfers</a> · <a href="#withdrawal">OP withdrawals</a></nav>
-<p>Z3 checks the stated properties of simplified models. The controls illustrate individual cases. Deployed contracts and the page’s JavaScript are outside the proof scope.</p>
+<p>Each example links to a symbolic check of pinned Solidity code and a separate Z3 model. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/main/proofs/standards/README.md">Proof scope and reproduction steps</a>.</p>
 <section id="vault"><h2>What do 10 vault shares buy?</h2>
+<p><strong>Implementation check · Morpho VaultV2.</strong> With 100 real shares, the pinned contract includes one virtual share and one virtual asset in this configuration. Its quote for all 100 shares at 120 assets is 119. The checks cover a seeded, accrued vault state. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/main/proofs/standards/src/VaultCheck.sol">View harness on GitHub</a></p>
+
 <p>Morpho Vault V2 uses ERC-4626 shares to represent a claim on pooled assets. You own 10 of 100 shares. Change the vault’s assets while the share supply stays fixed.</p>
 <label>Total assets <input id="assets" type="range" min="50" max="150" value="100" step="10"></label>
 <output id="claim"></output>
-<p>This proportional model assumes full liquidity and omits fees and virtual shares. <a href="https://docs.morpho.org/developers/earn/concepts/vault-mechanics/">Morpho vault mechanics</a></p><p><strong>Model proof.</strong> With fixed share supply and whole-unit rounding down, a holder’s proportional claim is between zero and total assets. Holding every share gives a claim on every asset. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/5added13ac1b1ac012eaa87e18bdb7c0d9d1de22/proofs/portfolio-models.smt2#L52">View model on GitHub</a></p>
+<p>The first figure uses simple proportions. The second uses the checked vault configuration and rounds down in base units. <a href="https://docs.morpho.org/developers/earn/concepts/vault-mechanics/">Morpho vault mechanics</a></p><p><strong>Model proof.</strong> With fixed share supply and whole-unit rounding down, a holder’s proportional claim is between zero and total assets. Holding every share gives a claim on every asset. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/5added13ac1b1ac012eaa87e18bdb7c0d9d1de22/proofs/portfolio-models.smt2#L52">View model on GitHub</a></p>
 </section>
 <section id="oft"><h2>Where are the tokens between chains?</h2>
+<p><strong>Implementation check · LayerZero native OFT.</strong> For every uint64 amount, a source debit followed by one destination credit restores aggregate supply. The harness calls the actual token hooks with matching six-decimal precision and supplies message delivery. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/main/proofs/standards/src/OFTCheck.sol">View harness on GitHub</a></p>
+
 <p>Follow a 10-token transfer between two L2s using LayerZero’s native OFT burn-and-mint model. The origin starts with 100 tokens and the destination with zero. Assume equal precision and zero fees.</p>
 <label>Transfer stage <select id="delivery"><option>Before sending</option><option>Source debit confirmed</option><option>Destination credit executed</option></select></label>
 <output id="balances"></output>
 <p>The middle stage records a pending credit. Adapter deployments can instead lock or unlock an existing token. <a href="https://docs.layerzero.network/v2/concepts/technical-reference/oft-reference">LayerZero OFT reference</a></p><p><strong>Model proof.</strong> In the fee-free model, every funded debit or delivery preserves source balance + pending amount + destination balance. Message authentication and delivery are assumptions. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/5added13ac1b1ac012eaa87e18bdb7c0d9d1de22/proofs/portfolio-models.smt2#L64">View model on GitHub</a></p>
 </section>
 <section id="withdrawal"><h2>When does an OP withdrawal reach Ethereum?</h2>
+<p><strong>Implementation check · OP OptimismPortal2.</strong> With a seeded valid game and optional features off, the portal rejects missing and immature proofs. Successful mature finalization pays once. A replay reverts, and a minimum-gas rejection leaves the withdrawal unpaid. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/main/proofs/op-withdrawal/harness/WithdrawalCheck.sol">View harness on GitHub</a></p>
+
 <p>Follow a canonical withdrawal of 1 ETH from OP Mainnet to Ethereum. Choose a checkpoint to see what the recipient can spend.</p>
 <label>Withdrawal stage <select id="stage"><option>Initiated on L2</option><option>Proven on Ethereum</option><option>Eligible for finalization</option><option>Successfully finalized</option></select></label>
 <output id="status"></output>
@@ -26,7 +32,7 @@
 <script>
 const assets = document.querySelector('#assets');
 function showClaim() {
-  document.querySelector('#claim').textContent = assets.value + ' assets in the vault. Your 10 shares represent ' + Number(assets.value) / 10 + ' assets.';
+  document.querySelector('#claim').textContent = assets.value + ' assets in the vault. Simple proportional claim: ' + Number(assets.value) / 10 + '. Morpho whole-unit quote: ' + Math.floor(10 * (Number(assets.value) + 1) / 101) + '.';
 }
 function bindStages(selector, output, descriptions) {
   const control = document.querySelector(selector);
