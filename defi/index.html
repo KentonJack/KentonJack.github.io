@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vaults and bridges · Tianyi Zhang</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#202b25;font:17px/1.6 system-ui}main{max-width:760px;margin:auto;padding:3rem 1.4rem}h1{font:clamp(2.6rem,8vw,4.8rem)/1 Georgia,serif;margin-bottom:1rem}a{color:#245d45}section{border-block:1px solid #b9c4ba;padding:1.3rem 0;margin:2rem 0}select,input{font:inherit;padding:.4rem;max-width:100%}output{display:block;margin:1rem 0;font-weight:650}label{display:block;margin:.7rem 0}</style></head><body><main><a href="/#projects">← Projects</a>
+<h1>Vaults and bridges</h1>
+<nav aria-label="Demos"><a href="#vault">Morpho vault shares</a> · <a href="#oft">LayerZero transfers</a> · <a href="#withdrawal">OP withdrawals</a></nav>
+<section id="vault"><h2>What do 10 vault shares buy?</h2>
+<p>Morpho Vault V2 uses ERC-4626 shares to represent a claim on pooled assets. You own 10 of 100 shares. Change the vault’s assets while the share supply stays fixed.</p>
+<label>Total assets <input id="assets" type="range" min="50" max="150" value="100" step="10"></label>
+<output id="claim"></output>
+<p>This proportional model assumes full liquidity and omits fees and virtual shares. <a href="https://docs.morpho.org/developers/earn/concepts/vault-mechanics/">Morpho vault mechanics</a></p></section>
+<section id="oft"><h2>Where are the tokens between chains?</h2>
+<p>Follow a 10-token transfer between two L2s using LayerZero’s native OFT burn-and-mint model. The origin starts with 100 tokens and the destination with zero. Assume equal precision and zero fees.</p>
+<label>Transfer stage <select id="delivery"><option>Before sending</option><option>Source debit confirmed</option><option>Destination credit executed</option></select></label>
+<output id="balances"></output>
+<p>The middle stage records a pending credit. Adapter deployments can instead lock or unlock an existing token. <a href="https://docs.layerzero.network/v2/concepts/technical-reference/oft-reference">LayerZero OFT reference</a></p></section>
+<section id="withdrawal"><h2>When does an OP withdrawal reach Ethereum?</h2>
+<p>Follow a canonical withdrawal of 1 ETH from OP Mainnet to Ethereum. Choose a checkpoint to see what the recipient can spend.</p>
+<label>Withdrawal stage <select id="stage"><option>Initiated on L2</option><option>Proven on Ethereum</option><option>Eligible for finalization</option><option>Successfully finalized</option></select></label>
+<output id="status"></output>
+<p>This example assumes a valid withdrawal to an ordinary account. <a href="https://docs.optimism.io/op-stack/bridging/withdrawal-flow">OP Stack withdrawal flow</a></p></section>
+<a href="/transfer-invariants/">Explore the token transfer demos</a></main>
+<script>
+const assets = document.querySelector('#assets');
+function showClaim() {
+  document.querySelector('#claim').textContent = assets.value + ' assets in the vault. Your 10 shares represent ' + Number(assets.value) / 10 + ' assets.';
+}
+function bindStages(selector, output, descriptions) {
+  const control = document.querySelector(selector);
+  function render() {
+    document.querySelector(output).textContent = descriptions[control.selectedIndex];
+  }
+  control.addEventListener('change', render);
+  render();
+}
+assets.addEventListener('input', showClaim);
+showClaim();
+bindStages('#delivery', '#balances', [
+  'Source 100 · Pending 0 · Destination 0',
+  'Source 90 · Pending 10 · Destination 0',
+  'Source 90 · Pending 0 · Destination 10'
+]);
+bindStages('#stage', '#status', [
+  '0 ETH received. The withdrawal is recorded on L2 and still needs an L1 proof.',
+  '0 ETH received. The proof has been submitted. Finalization conditions still need to be met.',
+  '0 ETH received. A finalization transaction can now be submitted on Ethereum.',
+  '1 ETH received. The recipient can spend it on Ethereum.'
+]);
+</script></body></html>
