@@ -1,0 +1,7 @@
+[profile.default]
+src = "harness"
+libs = ["lib"]
+solc_version = "0.8.15"
+optimizer = true
+ast = true
+remappings = ["forge-std/=lib/forge-std/src/", "@solady/=lib/solady/src/", "src/=lib/src/", "scripts/=lib/scripts/", "@rari-capital/solmate/=lib/solmate/", "interfaces/=lib/interfaces/", "@openzeppelin/contracts/=lib/oz/"]
