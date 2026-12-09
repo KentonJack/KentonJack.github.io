@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Token transfer demos · Tianyi Zhang</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#202b25;font:17px/1.6 system-ui}main{max-width:760px;margin:auto;padding:3rem 1.4rem}h1{font:clamp(2.6rem,8vw,4.8rem)/1 Georgia,serif;margin-bottom:1rem}a{color:#245d45}section{border-block:1px solid #b9c4ba;padding:1.3rem 0;margin:2rem 0}select,input{font:inherit;padding:.4rem;max-width:100%}output{display:block;margin:1rem 0;font-weight:650}label{display:block;margin:.7rem 0}</style></head>
 <body><main><a href="/">← Tianyi Zhang</a><h1>Token transfer demos</h1>
-<nav aria-label="Choose a demo"><a href="#balances">ERC-20 balances</a> · <a href="#approvals">ERC-721 approvals</a> · <a href="#batches">ERC-1155 batches</a></nav>
+<nav aria-label="Choose a demo"><a href="#balances">ERC-20 balances</a> · <a href="#approvals">ERC-721 approvals</a> · <a href="#batches">ERC-1155 batches</a> · <a href="#authorization">ERC-3009 signed transfers</a></nav>
 <h2 id="balances">ERC-20 · Transfer balances</h2>
 <p>What happens when an account sends tokens to itself? A transfer first debits the sender, then credits the recipient. When both addresses point to the same balance, the credit reads the balance after the debit.</p>
 <section><h2>Try a transfer</h2><label>Scenario <select id="scenario"><option value="self">Send to the same address</option><option value="zero">Send zero to another address</option></select></label>
@@ -26,7 +26,17 @@
 <output id="batch-result" aria-live="polite"></output>
 <p>Try moving the slider from 2 to 3. If either balance is too low, the whole batch reverts. Each example starts with the original balances.</p>
 <a href="https://eips.ethereum.org/EIPS/eip-1155">Read ERC-1155</a>
-</section><script>
+</section>
+<section id="authorization">
+<h2>ERC-3009 · Can a signed transfer run twice?</h2>
+<p>Alice signs permission to send Ben 10 tokens. A relayer submits the authorization and pays the transaction fee. Submit it twice to see what happens to their balances.</p>
+<p>This simulation assumes a valid signature. Alice’s authorization is valid strictly after time 100 and strictly before time 200.</p>
+<label>Block time <select id="block-time"><option>100</option><option selected>150</option><option>200</option></select></label>
+<button id="submit-auth" type="button">Submit authorization</button>
+<button id="reset-auth" type="button">Reset example</button>
+<output id="auth-result" aria-live="polite"></output>
+<a href="https://eips.ethereum.org/EIPS/eip-3009">Read ERC-3009</a>
+</section></main><script>
 const scenario = document.querySelector('#scenario');
 const amount = document.querySelector('#amount');
 function render() {
@@ -61,4 +71,26 @@ function showBatch() {
 }
 silver.addEventListener('input', showBatch);
 showBatch();
+const blockTime = document.querySelector('#block-time');
+let nonceUsed = false;
+function showAuthorization(message) {
+  const balances = nonceUsed ? 'Alice has 90 tokens. Ben has 10.' : 'Alice has 100 tokens. Ben has 0.';
+  document.querySelector('#auth-result').textContent = message + ' ' + balances;
+}
+function submitAuthorization() {
+  const time = Number(blockTime.value);
+  if (time <= 100) return showAuthorization('Too early.');
+  if (time >= 200) return showAuthorization('Authorization expired.');
+  if (nonceUsed) return showAuthorization('Already used. The second submission reverted.');
+  nonceUsed = true;
+  showAuthorization('Transfer succeeded. Alice’s nonce is now used.');
+}
+function resetAuthorization() {
+  blockTime.value = '150';
+  nonceUsed = false;
+  showAuthorization('Ready to submit.');
+}
+document.querySelector('#submit-auth').addEventListener('click', submitAuthorization);
+document.querySelector('#reset-auth').addEventListener('click', resetAuthorization);
+resetAuthorization();
 </script></body></html>
