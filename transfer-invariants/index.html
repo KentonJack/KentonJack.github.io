@@ -19,7 +19,7 @@
 <output id="nft-result" aria-live="polite"></output>
 <p>A successful transfer clears the approval for this token. This example uses individual accounts and assumes no operator approvals.</p>
 <a href="https://eips.ethereum.org/EIPS/eip-721">Read ERC-721</a>
-<p><strong>Model proof.</strong> For one token with an owner and a per-token approval, an authorized transfer gives ownership to the recipient and clears approval. An unauthorized call preserves both fields. <a href="/proofs/portfolio-models.smt2">Runnable Z3 model</a></p>
+<p><strong>Model proof.</strong> For one token with an owner and a per-token approval, an authorized transfer gives ownership to the recipient and clears approval. An unauthorized call preserves both fields. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/5added13ac1b1ac012eaa87e18bdb7c0d9d1de22/proofs/portfolio-models.smt2#L5">View model on GitHub</a></p>
 </section>
 <section id="batches">
 <h2>ERC-1155 · Can half a batch succeed?</h2>
@@ -28,7 +28,7 @@
 <output id="batch-result" aria-live="polite"></output>
 <p>Try moving the slider from 2 to 3. If either balance is too low, the whole batch reverts. Each example starts with the original balances.</p>
 <a href="https://eips.ethereum.org/EIPS/eip-1155">Read ERC-1155</a>
-<p><strong>Model proof.</strong> For two distinct token IDs, a batch with insufficient funds credits neither item. A successful batch credits both requested amounts and leaves both sender balances nonnegative. <a href="/proofs/portfolio-models.smt2">Runnable Z3 model</a></p>
+<p><strong>Model proof.</strong> For two distinct token IDs, a batch with insufficient funds credits neither item. A successful batch credits both requested amounts and leaves both sender balances nonnegative. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/5added13ac1b1ac012eaa87e18bdb7c0d9d1de22/proofs/portfolio-models.smt2#L20">View model on GitHub</a></p>
 </section>
 <section id="authorization">
 <h2>ERC-3009 · Can a signed transfer run twice?</h2>
@@ -39,7 +39,7 @@
 <button id="reset-auth" type="button">Reset example</button>
 <output id="auth-result" aria-live="polite"></output>
 <a href="https://eips.ethereum.org/EIPS/eip-3009">Read ERC-3009</a>
-<p><strong>Model proof.</strong> Assuming a valid signature and sufficient funds, two submissions for one signer and nonce can succeed at most once. Both time boundaries reject the authorization. <a href="/proofs/portfolio-models.smt2">Runnable Z3 model</a></p>
+<p><strong>Model proof.</strong> Assuming a valid signature and sufficient funds, two submissions for one signer and nonce can succeed at most once. Both time boundaries reject the authorization. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/5added13ac1b1ac012eaa87e18bdb7c0d9d1de22/proofs/portfolio-models.smt2#L36">View model on GitHub</a></p>
 </section></main><script>
 const scenario = document.querySelector('#scenario');
 const amount = document.querySelector('#amount');
