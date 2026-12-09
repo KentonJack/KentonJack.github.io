@@ -3,21 +3,25 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#202b25;font:17px/1.6 system-ui}main{max-width:760px;margin:auto;padding:3rem 1.4rem}h1{font:clamp(2.6rem,8vw,4.8rem)/1 Georgia,serif;margin-bottom:1rem}a{color:#245d45}section{border-block:1px solid #b9c4ba;padding:1.3rem 0;margin:2rem 0}select,input{font:inherit;padding:.4rem;max-width:100%}output{display:block;margin:1rem 0;font-weight:650}label{display:block;margin:.7rem 0}</style></head><body><main><a href="/#projects">← Projects</a>
 <h1>Vaults and bridges</h1>
 <nav aria-label="Demos"><a href="#vault">Morpho vault shares</a> · <a href="#oft">LayerZero transfers</a> · <a href="#withdrawal">OP withdrawals</a></nav>
+<p>Z3 checks the stated properties of simplified models. The controls illustrate individual cases. Deployed contracts and the page’s JavaScript are outside the proof scope.</p>
 <section id="vault"><h2>What do 10 vault shares buy?</h2>
 <p>Morpho Vault V2 uses ERC-4626 shares to represent a claim on pooled assets. You own 10 of 100 shares. Change the vault’s assets while the share supply stays fixed.</p>
 <label>Total assets <input id="assets" type="range" min="50" max="150" value="100" step="10"></label>
 <output id="claim"></output>
-<p>This proportional model assumes full liquidity and omits fees and virtual shares. <a href="https://docs.morpho.org/developers/earn/concepts/vault-mechanics/">Morpho vault mechanics</a></p></section>
+<p>This proportional model assumes full liquidity and omits fees and virtual shares. <a href="https://docs.morpho.org/developers/earn/concepts/vault-mechanics/">Morpho vault mechanics</a></p><p><strong>Model proof.</strong> With fixed share supply and whole-unit rounding down, a holder’s proportional claim is between zero and total assets. Holding every share gives a claim on every asset. <a href="/proofs/portfolio-models.smt2">Runnable Z3 model</a></p>
+</section>
 <section id="oft"><h2>Where are the tokens between chains?</h2>
 <p>Follow a 10-token transfer between two L2s using LayerZero’s native OFT burn-and-mint model. The origin starts with 100 tokens and the destination with zero. Assume equal precision and zero fees.</p>
 <label>Transfer stage <select id="delivery"><option>Before sending</option><option>Source debit confirmed</option><option>Destination credit executed</option></select></label>
 <output id="balances"></output>
-<p>The middle stage records a pending credit. Adapter deployments can instead lock or unlock an existing token. <a href="https://docs.layerzero.network/v2/concepts/technical-reference/oft-reference">LayerZero OFT reference</a></p></section>
+<p>The middle stage records a pending credit. Adapter deployments can instead lock or unlock an existing token. <a href="https://docs.layerzero.network/v2/concepts/technical-reference/oft-reference">LayerZero OFT reference</a></p><p><strong>Model proof.</strong> In the fee-free model, every funded debit or delivery preserves source balance + pending amount + destination balance. Message authentication and delivery are assumptions. <a href="/proofs/portfolio-models.smt2">Runnable Z3 model</a></p>
+</section>
 <section id="withdrawal"><h2>When does an OP withdrawal reach Ethereum?</h2>
 <p>Follow a canonical withdrawal of 1 ETH from OP Mainnet to Ethereum. Choose a checkpoint to see what the recipient can spend.</p>
 <label>Withdrawal stage <select id="stage"><option>Initiated on L2</option><option>Proven on Ethereum</option><option>Eligible for finalization</option><option>Successfully finalized</option></select></label>
 <output id="status"></output>
-<p>This example assumes a valid withdrawal to an ordinary account. <a href="https://docs.optimism.io/op-stack/bridging/withdrawal-flow">OP Stack withdrawal flow</a></p></section>
+<p>This example assumes a valid withdrawal to an ordinary account. <a href="https://docs.optimism.io/op-stack/bridging/withdrawal-flow">OP Stack withdrawal flow</a></p><p><strong>Model proof.</strong> For one withdrawal advancing through the four stages in order, the cumulative payout stays zero until successful finalization, then stays at the withdrawal amount. The model assumes correct eligibility and finalization decisions. <a href="/proofs/portfolio-models.smt2">Runnable Z3 model</a></p>
+</section>
 <a href="/transfer-invariants/">Explore the token transfer demos</a></main>
 <script>
 const assets = document.querySelector('#assets');
