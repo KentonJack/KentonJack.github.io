@@ -39,6 +39,7 @@
 <button id="reset-auth" type="button">Reset example</button>
 <output id="auth-result" aria-live="polite"></output>
 <a href="https://eips.ethereum.org/EIPS/eip-3009">Read ERC-3009</a>
+<p><strong>Implementation proof · Circle FiatTokenV2.</strong> Halmos checked two calls to the compiled transfer entry point. With a funded wallet that approves the signature, the first call pays Ben. The retry reverts on the consumed nonce and preserves both balances, even when Alice could afford to pay again. <a href="https://github.com/KentonJack/KentonJack.github.io/tree/main/proofs/erc3009">Read the harness, assumptions, and results on GitHub</a></p>
 <p><strong>Model proof.</strong> Assuming a valid signature and sufficient funds, two submissions for one signer and nonce can succeed at most once. Both time boundaries reject the authorization. <a href="https://github.com/KentonJack/KentonJack.github.io/blob/5added13ac1b1ac012eaa87e18bdb7c0d9d1de22/proofs/portfolio-models.smt2#L36">View model on GitHub</a></p>
 </section></main><script>
 const scenario = document.querySelector('#scenario');

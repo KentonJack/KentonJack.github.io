@@ -1,0 +1,9 @@
+[profile.default]
+src = "src"
+libs = ["lib"]
+solc_version = "0.6.12"
+evm_version = "istanbul"
+optimizer = true
+optimizer_runs = 200
+remappings = ["circle/=lib/circle/", "@openzeppelin/contracts/=lib/oz/"]
+ast = true
